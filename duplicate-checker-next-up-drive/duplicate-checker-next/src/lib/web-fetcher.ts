@@ -1,5 +1,3 @@
-import { Readability } from '@mozilla/readability';
-import { JSDOM, VirtualConsole } from 'jsdom';
 import * as cheerio from 'cheerio';
 import { getCachedPage, setCachedPage } from './cache';
 import { cleanInputText } from './text-processor';
@@ -146,34 +144,9 @@ function extractWithCheerio(html: string): { title: string; content: string; hea
 }
 
 function extractMainContent(
-  html: string,
-  pageUrl: string
+  html: string
 ): { title: string; content: string; headings: string[] } {
-  const cheerioRes = extractWithCheerio(html);
-
-  try {
-    const virtualConsole = new VirtualConsole();
-    const dom = new JSDOM(html, { url: pageUrl, virtualConsole });
-    const reader = new Readability(dom.window.document);
-    const article = reader.parse();
-    dom.window.close();
-
-    if (article && article.textContent) {
-      const readableText = cleanInputText(article.textContent).replace(/\n{3,}/g, '\n\n').trim();
-      // Only prefer Readability if it didn't truncate a large portion of the page
-      if (readableText.length >= 120 && readableText.length >= cheerioRes.content.length * 0.7) {
-        return {
-          title: cleanInputText(article.title || cheerioRes.title).trim(),
-          content: readableText,
-          headings: cheerioRes.headings,
-        };
-      }
-    }
-  } catch {
-    // Fallback to cheerio result
-  }
-
-  return cheerioRes;
+  return extractWithCheerio(html);
 }
 
 /**
@@ -306,7 +279,7 @@ export async function fetchAndExtractUrl(
       };
     }
 
-    const extracted = extractMainContent(boundedHtml, finalUrl);
+    const extracted = extractMainContent(boundedHtml);
     if (!extracted.content || extracted.content.length < 40) {
       return {
         ok: false,

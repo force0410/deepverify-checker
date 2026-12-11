@@ -200,6 +200,32 @@ const SEO_FLUFF_WORDS = new Set([
   'hotline',
   'lien',
   'he',
+  'bai',
+  'viet',
+  'khong',
+  'cach',
+  'lam',
+  'nhu',
+  'the',
+  'nao',
+  'gi',
+  'tai',
+  'sao',
+  'can',
+  'nen',
+  'giup',
+  'chi',
+  'de',
+  'duoc',
+  'co',
+  'la',
+  'ma',
+  'thi',
+  'van',
+  'con',
+  'se',
+  'da',
+  'dang',
 ]);
 
 export function toAsciiNormalized(text: string): string {
@@ -458,9 +484,9 @@ export function compareSearchIntent(
     intentScore = Math.min(1, coreDice * 0.75 + 0.25);
   }
 
-  // Suppress weak accidental 1-word matches
+  // Suppress weak accidental 1-word matches completely (so they don't trigger 15% audit threshold)
   if (shared.length < 2 && !(locSetA.size > 0 && shared.length === 1 && setA.size <= 2 && setB.size <= 2)) {
-    intentScore = Math.min(intentScore, 0.2);
+    intentScore = 0;
   }
 
   const intentPercent = Math.round(intentScore * 100);
